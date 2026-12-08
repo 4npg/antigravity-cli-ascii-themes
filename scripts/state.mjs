@@ -11,9 +11,9 @@ export const DEFAULT_STATE = {
   glyphs: 'ascii',
   animated: true,
   bannerRows: 3,
-  bannerBg: 'scene',
+  bannerBg: 'transparent',
   pillsStyle: 'pills',
-  colorschemeMode: 'auto',
+  colorschemeMode: 'terminal',
   backdrop: false,
   vim: false,
 };

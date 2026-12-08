@@ -99,9 +99,15 @@ function getLowestQuota(quota) {
 
 function renderPillsBar(data, palette, width, style) {
   const isMinimal = style === 'minimal';
-  const stateIcons = isMinimal
-    ? { idle: '✓', working: '⚡', tool_use: '⚙', reviewing: '◎', authenticating: '⌘', initializing: '◌', error: '✕' }
-    : { idle: '󰄬', working: '󱐋', tool_use: '󰒓', reviewing: '󰈈', authenticating: '󰌋', initializing: '󰔟', error: '󰅚' };
+  const stateIcons = {
+    idle: '✓',
+    working: '⚡',
+    tool_use: '⚙',
+    reviewing: '◈',
+    authenticating: '⌘',
+    initializing: '◌',
+    error: '✕',
+  };
 
   const stateIcon = stateIcons[data.agent_state] || '✦';
   const isBusy = data.agent_state === 'working' || data.agent_state === 'tool_use';
@@ -111,7 +117,7 @@ function renderPillsBar(data, palette, width, style) {
 
   if (data.vim && data.vim.mode) {
     const vm = String(data.vim.mode).toUpperCase();
-    const vimPrefix = isMinimal ? '' : ' ';
+    const vimPrefix = isMinimal ? '' : '\uE62B ';
     if (vm.startsWith('INS')) {
       modeLabel = `${vimPrefix}INS ${stateIcon}`;
       modeColor = palette.insert;
@@ -151,9 +157,9 @@ function renderPillsBar(data, palette, width, style) {
 
   if (data.cycle_mode) {
     const cmMap = {
-      auto: [isMinimal ? 'auto' : '󰁨 auto', palette.accent],
-      plan: [isMinimal ? 'plan' : '󰙅 plan', palette.accent2],
-      'accept-edits': [isMinimal ? 'edits' : '󰏫 edits', palette.green],
+      auto: [isMinimal ? 'auto' : '⚡ auto', palette.accent],
+      plan: [isMinimal ? 'plan' : '◈ plan', palette.accent2],
+      'accept-edits': [isMinimal ? 'edits' : '✎ edits', palette.green],
     };
     const [cmText, cmColor] = cmMap[data.cycle_mode] || [data.cycle_mode, palette.accent];
     pushLeft(cmText, isMinimal ? cmColor : palette.surface, cmColor, true);
@@ -165,15 +171,15 @@ function renderPillsBar(data, palette, width, style) {
     isMinimal ? palette.accent2 : palette.surface,
     palette.fg,
     false,
-    isMinimal ? null : { lBg: palette.accent2, lFg: palette.darkText, lText: '󰚩' }
+    isMinimal ? null : { lBg: palette.accent2, lFg: palette.darkText, lText: '✦' }
   );
 
   const curDir = data.workspace?.current_dir || data.cwd || '';
   const folder = curDir ? path.basename(curDir) || curDir : '';
   const branch = getGitBranchFast(curDir);
   if (folder) {
-    const gitPart = branch ? ` ${fg(palette.accent)}${isMinimal ? '@' : ' '}${branch}${fg(palette.fg)}` : '';
-    const dirLabel = isMinimal ? `${folder}${gitPart}` : `${fg(palette.normal)}󰉋${fg(palette.fg)} ${folder}${gitPart}`;
+    const gitPart = branch ? ` ${fg(palette.accent)}${isMinimal ? '@' : '\uF418 '}${branch}${fg(palette.fg)}` : '';
+    const dirLabel = isMinimal ? `${folder}${gitPart}` : `${fg(palette.normal)}\uF07B${fg(palette.fg)} ${folder}${gitPart}`;
     pushLeft(dirLabel, isMinimal ? palette.normal : palette.surface, palette.fg);
   }
 
@@ -181,16 +187,16 @@ function renderPillsBar(data, palette, width, style) {
   const runningSub = Array.isArray(data.subagents)
     ? data.subagents.filter((s) => s.status === 'running').length
     : 0;
-  if (runningSub > 0) badges.push(`${fg(palette.accent2)}${isMinimal ? 'sub:' : '󱙺 '}${runningSub}`);
-  if (data.task_count > 0) badges.push(`${fg(palette.yellow)}${isMinimal ? 'tsk:' : '󰑐 '}${data.task_count}`);
-  if (data.artifact_count > 0) badges.push(`${fg(palette.accent)}${isMinimal ? 'art:' : '󰈙 '}${data.artifact_count}`);
-  if (data.sandbox?.enabled) badges.push(`${fg(palette.green)}${isMinimal ? 'sbx' : '󰒃'}`);
+  if (runningSub > 0) badges.push(`${fg(palette.accent2)}sub:${runningSub}`);
+  if (data.task_count > 0) badges.push(`${fg(palette.yellow)}tsk:${data.task_count}`);
+  if (data.artifact_count > 0) badges.push(`${fg(palette.accent)}art:${data.artifact_count}`);
+  if (data.sandbox?.enabled) badges.push(`${fg(palette.green)}sbx`);
   if (badges.length > 0) pushRight(badges.join(' '), palette.surface, palette.fg);
 
   const quotaPct = getLowestQuota(data.quota);
   if (quotaPct !== null) {
     const qColor = quotaPct > 40 ? palette.green : quotaPct > 15 ? palette.yellow : palette.red;
-    pushRight(`${isMinimal ? 'q:' : '󱑂 '}${quotaPct}%`, palette.surface, qColor, true);
+    pushRight(`${isMinimal ? 'q:' : '◔ '}${quotaPct}%`, palette.surface, qColor, true);
   }
 
   const ctxPct =
@@ -204,7 +210,7 @@ function renderPillsBar(data, palette, width, style) {
     palette.surface,
     ctxColor,
     false,
-    isMinimal ? null : { lBg: ctxColor, lFg: palette.darkText, lText: '󰋊' }
+    isMinimal ? null : { lBg: ctxColor, lFg: palette.darkText, lText: '▤' }
   );
 
   const sep = isMinimal ? ` ${fg(palette.muted)}│${RESET} ` : ' ';
@@ -235,7 +241,8 @@ export function renderStatusLine(data = {}, opts = {}) {
 
   const theme = getTheme(state.theme) || getTheme('jelly');
   const palette = buildPillPalette(theme);
-  const width = Math.max(20, Math.min(240, Number(data.terminal_width) || 100));
+  const rawWidth = Number(data.terminal_width) || 100;
+  const width = Math.max(20, Math.min(240, rawWidth - 4));
   const isBusy = data.agent_state === 'working' || data.agent_state === 'tool_use';
 
   const lines = [];

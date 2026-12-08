@@ -46,7 +46,7 @@ test('runThemeCommand activates scene, updates AGY settings, never touches altSc
   assert.equal(state.backdrop, false);
 
   const settings = JSON.parse(fs.readFileSync(paths.settingsPath, 'utf8'));
-  assert.equal(settings.colorScheme, 'tokyo night');
+  assert.equal(settings.colorScheme, 'terminal');
   assert.equal(settings.altScreenMode, 'default');
   assert.equal(settings.statusLine.type, 'command');
   assert.ok(settings.statusLine.command.includes(path.join(pluginRoot, 'scripts', 'statusline.mjs')));
@@ -85,6 +85,10 @@ test('animation, glyphs, banner, bg, pills, vim, and colorscheme subcommands upd
   assert.equal(settings.editorMode, 'vim');
   assert.equal(settings.vimInsertFirst, true);
 
+  assert.equal(runThemeCommand(['colorscheme', 'auto'], { env, pluginRoot, ttyPath }).exitCode, 0);
+  settings = JSON.parse(fs.readFileSync(paths.settingsPath, 'utf8'));
+  assert.equal(settings.colorScheme, 'tokyo night');
+
   assert.equal(runThemeCommand(['colorscheme', 'terminal'], { env, pluginRoot, ttyPath }).exitCode, 0);
   settings = JSON.parse(fs.readFileSync(paths.settingsPath, 'utf8'));
   assert.equal(settings.colorScheme, 'terminal');
@@ -95,6 +99,7 @@ test('backdrop on/off coordinates OSC TTY sequences and AGY colorScheme, and off
   const pluginRoot = path.resolve('.');
 
   runThemeCommand(['jelly'], { env, pluginRoot, ttyPath });
+  runThemeCommand(['colorscheme', 'auto'], { env, pluginRoot, ttyPath });
   assert.equal(runThemeCommand(['backdrop', 'on'], { env, pluginRoot, ttyPath }).exitCode, 0);
 
   let settings = JSON.parse(fs.readFileSync(paths.settingsPath, 'utf8'));

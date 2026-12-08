@@ -59,7 +59,8 @@ test('renderStatusLine outputs ASCII banner + Waybar pills when enabled', () => 
   assert.ok(pillLinePlain.includes('demo'));
   assert.ok(pillLinePlain.includes('88%'));
   assert.ok(pillLinePlain.includes('27%'));
-  assert.ok([...pillLinePlain].length <= 110);
+  assert.ok([...pillLinePlain].length <= 106);
+  assert.equal(/[\u{F0000}-\u{10FFFF}]/u.test(pillLinePlain), false);
 });
 
 test('renderStatusLine handles bannerRows 0, minimal pills, disabled state, and narrow width', () => {
@@ -73,7 +74,7 @@ test('renderStatusLine handles bannerRows 0, minimal pills, disabled state, and 
   assert.equal(stripAnsi(minLines[0]).includes('\uE0B6'), false);
 
   const narrowOut = renderStatusLine({ ...SAMPLE_PAYLOAD, terminal_width: 30 }, { env, nowMs: 1000 });
-  assert.ok([...stripAnsi(narrowOut.trimEnd())].length <= 30);
+  assert.ok([...stripAnsi(narrowOut.trimEnd())].length <= 26);
 
   saveState({ enabled: false }, env);
   assert.equal(renderStatusLine(SAMPLE_PAYLOAD, { env }), '');

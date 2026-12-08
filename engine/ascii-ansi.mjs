@@ -390,17 +390,39 @@ function makeVirtualRunner(cols, fullRows, aw, ah, theme) {
   return { virtualW, virtualH, bgGrid, cellTiles, cellGlyphs, canvases, makeCanvas };
 }
 
-function pickSampleRows(fullRows, targetRows) {
+function pickSampleRows(fullRows, targetRows, cellTiles, cellGlyphs, cols) {
   if (targetRows <= 0) return [];
   if (targetRows >= fullRows) {
     return Array.from({ length: fullRows }, (_, i) => i);
   }
-  if (targetRows === 1) return [Math.floor(fullRows * 0.55)];
-  const start = Math.floor(fullRows * 0.16);
-  const end = Math.floor(fullRows * 0.86);
+  const minR = Math.floor(fullRows * 0.12);
+  const maxR = Math.min(fullRows - 1, Math.floor(fullRows * 0.9));
+  let bestStart = Math.floor((minR + maxR - targetRows) / 2);
+  let bestScore = -1;
+
+  for (let start = minR; start <= maxR - targetRows + 1; start++) {
+    let score = 0;
+    for (let offset = 0; offset < targetRows; offset++) {
+      const r = start + offset;
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        if (cellTiles[idx]) score += 2;
+        else if (cellGlyphs[idx] && cellGlyphs[idx].ch && cellGlyphs[idx].ch !== ' ') score += 1;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestStart = start;
+    }
+  }
+
+  if (bestScore > 0) {
+    return Array.from({ length: targetRows }, (_, i) => bestStart + i);
+  }
+
   const out = [];
   for (let i = 0; i < targetRows; i++) {
-    const r = Math.round(start + ((end - start) * i) / (targetRows - 1));
+    const r = Math.round(minR + ((maxR - minR) * i) / Math.max(1, targetRows - 1));
     out.push(Math.max(0, Math.min(fullRows - 1, r)));
   }
   return out;
@@ -423,7 +445,7 @@ export function renderAsciiBanner(options = {}) {
 
   const cols = Math.max(16, Math.min(240, Math.floor(width)));
   const theme = getTheme(themeId) || getTheme('jelly');
-  const fullRows = Math.max(18, targetRows * 4);
+  const fullRows = Math.max(20, Math.min(36, Math.round(cols * 0.24)));
   const aw = 9;
   const ah = 14;
 
@@ -459,7 +481,13 @@ export function renderAsciiBanner(options = {}) {
     sandbox.document = null;
   }
 
-  const sampledRows = pickSampleRows(fullRows, targetRows);
+  const sampledRows = pickSampleRows(
+    fullRows,
+    targetRows,
+    runner.cellTiles,
+    runner.cellGlyphs,
+    cols
+  );
   const lines = [];
 
   for (const r of sampledRows) {
@@ -474,25 +502,40 @@ export function renderAsciiBanner(options = {}) {
       const glyph = runner.cellGlyphs[idx];
 
       let bgSeq;
-      if (tile) {
-        const comp = blendRgba(cellBg, tile.color, tile.alpha);
-        bgSeq = `\x1b[48;2;${comp[0]};${comp[1]};${comp[2]}m`;
-        cellBg = comp;
-      } else if (bannerBg === 'transparent') {
-        bgSeq = '\x1b[49m';
-      } else {
-        bgSeq = `\x1b[48;2;${cellBg[0]};${cellBg[1]};${cellBg[2]}m`;
-      }
-
       let ch = ' ';
       let fgSeq = '';
-      if (glyph && glyph.ch && glyph.ch !== ' ') {
-        ch = glyph.ch;
-        const fgRgb = blendRgba(cellBg, glyph.color, glyph.alpha);
-        fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+
+      if (bannerBg === 'transparent') {
+        bgSeq = '\x1b[49m';
+        if (tile) {
+          ch = glyph && glyph.ch && glyph.ch !== ' ' ? glyph.ch : '▓';
+          const tileRgb = blendRgba(cellBg, tile.color, tile.alpha);
+          fgSeq = `\x1b[38;2;${tileRgb[0]};${tileRgb[1]};${tileRgb[2]}m`;
+        } else if (glyph && glyph.ch && glyph.ch !== ' ') {
+          ch = glyph.ch;
+          const fgRgb = blendRgba(cellBg, glyph.color, glyph.alpha);
+          fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+        } else {
+          const fgRgb = parseHexRgba(theme.fg || '#e9f4f2');
+          fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+        }
       } else {
-        const fgRgb = parseHexRgba(theme.fg || '#e9f4f2');
-        fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+        if (tile) {
+          const comp = blendRgba(cellBg, tile.color, tile.alpha);
+          bgSeq = `\x1b[48;2;${comp[0]};${comp[1]};${comp[2]}m`;
+          cellBg = comp;
+        } else {
+          bgSeq = `\x1b[48;2;${cellBg[0]};${cellBg[1]};${cellBg[2]}m`;
+        }
+
+        if (glyph && glyph.ch && glyph.ch !== ' ') {
+          ch = glyph.ch;
+          const fgRgb = blendRgba(cellBg, glyph.color, glyph.alpha);
+          fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+        } else {
+          const fgRgb = parseHexRgba(theme.fg || '#e9f4f2');
+          fgSeq = `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+        }
       }
 
       if (bgSeq !== lastBg) {

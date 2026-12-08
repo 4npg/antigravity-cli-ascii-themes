@@ -90,6 +90,20 @@ test('sc.bg() silhouette scenes produce color variation and transparent bg omits
   });
   assert.equal(transLines.length, 2);
   assert.ok(transLines.join('').includes('\x1b[49m'));
+  assert.equal(transLines.join('').includes('\x1b[48;2;'), false);
+});
+
+test('wide 220-col banner distributes art across width with non-blank rows', () => {
+  const lines = renderAsciiBanner({
+    themeId: 'jelly',
+    width: 220,
+    rows: 3,
+    bannerBg: 'transparent',
+    nowMs: 4000,
+  });
+  assert.equal(lines.length, 3);
+  const nonEmptyRows = lines.filter((l) => stripAnsi(l).trim().length > 0);
+  assert.ok(nonEmptyRows.length >= 2, 'Expected at least 2 active art rows in jelly banner');
 });
 
 test('narrow and wide widths stay bounded', () => {
