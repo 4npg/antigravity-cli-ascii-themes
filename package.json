@@ -1,0 +1,14 @@
+{
+  "name": "antigravity-cli-ascii-themes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "53 live animated ASCII themes and Waybar pills statusline plugin for Antigravity CLI",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "agy plugin validate . --strict"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
