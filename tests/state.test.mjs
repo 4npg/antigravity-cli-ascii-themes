@@ -104,3 +104,13 @@ test('resolvePluginRoot finds valid plugin directory', () => {
   assert.equal(typeof root, 'string');
   assert.ok(root.length > 0);
 });
+
+test('resolvePluginRoot discovers installed plugin under agy-theme or antigravity-cli-ascii-themes', () => {
+  const { tmp, env } = makeTempEnv();
+  const repoNamedDir = path.join(tmp, '.gemini', 'config', 'plugins', 'antigravity-cli-ascii-themes');
+  fs.mkdirSync(path.join(repoNamedDir, 'engine'), { recursive: true });
+  fs.writeFileSync(path.join(repoNamedDir, 'engine', 'themes-catalog.json'), '[]', 'utf8');
+
+  const resolved = resolvePluginRoot(path.join(tmp, 'nonexistent'), env);
+  assert.equal(resolved, repoNamedDir);
+});

@@ -121,7 +121,9 @@ export function resolvePluginRoot(fallbackDir = path.resolve(__dirname, '..'), e
     env.AGY_PLUGIN_ROOT,
     fallbackDir,
     path.join(geminiHome, 'config', 'plugins', 'agy-theme'),
+    path.join(geminiHome, 'config', 'plugins', 'antigravity-cli-ascii-themes'),
     path.resolve('.agents', 'plugins', 'agy-theme'),
+    path.resolve('.agents', 'plugins', 'antigravity-cli-ascii-themes'),
     path.resolve('.'),
   ].filter(Boolean);
 
