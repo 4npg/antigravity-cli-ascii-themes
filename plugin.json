@@ -1,0 +1,22 @@
+{
+  "name": "agy-theme",
+  "displayName": "AGY Theme — Live ASCII Wallpapers",
+  "version": "1.0.0",
+  "description": "53 procedural ASCII themes, toggleable live animation, Waybar/Hyprland statusline pills, and /theme slash command for Antigravity CLI — without touching your terminal config.",
+  "logo": "assets/logo.svg",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "ascii",
+    "statusline",
+    "rice",
+    "hyprland",
+    "nvim",
+    "wallpaper"
+  ],
+  "suggestedPrompts": [
+    "/theme list",
+    "/theme jelly",
+    "/theme animation off"
+  ]
+}

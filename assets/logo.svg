@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1520"/>
+      <stop offset="100%" stop-color="#172b39"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#73daca"/>
+      <stop offset="55%" stop-color="#7aa2f7"/>
+      <stop offset="100%" stop-color="#e8a7d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="8" y="8" width="112" height="112" rx="22" stroke="url(#glow)" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="64" y="54" text-anchor="middle" fill="url(#glow)" font-family="monospace" font-size="22" font-weight="700">.:*~*:.</text>
+  <text x="64" y="80" text-anchor="middle" fill="#e8a7d0" font-family="monospace" font-size="18" font-weight="700">✦ AGY ✦</text>
+  <rect x="24" y="92" width="80" height="14" rx="7" fill="#1f2335" stroke="#73daca" stroke-width="1.5"/>
+  <circle cx="34" cy="99" r="3.5" fill="#73daca"/>
+  <circle cx="46" cy="99" r="3.5" fill="#7aa2f7"/>
+  <circle cx="58" cy="99" r="3.5" fill="#e8a7d0"/>
+  <rect x="68" y="96.5" width="28" height="5" rx="2.5" fill="#73daca" fill-opacity="0.8"/>
+</svg>
